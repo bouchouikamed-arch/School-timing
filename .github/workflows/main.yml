@@ -1,4 +1,4 @@
-name: Version APK Android 12
+name: Version APK versioning
 
 on:
   workflow_dispatch:
