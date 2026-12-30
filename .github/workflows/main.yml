@@ -1,4 +1,4 @@
-name: Version APK versioning
+name:  APK versioning
 
 on:
   workflow_dispatch:
