@@ -1,4 +1,5 @@
 
+
 package com.smartschool.timing;
 
 import java.util.ArrayList;
@@ -7,10 +8,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/**
- * التحقق من تعارضات الجدول المدرسي.
- * الأستاذ والمادة والقسم والموارد قواعد مستقلة.
- */
 public final class ScheduleValidator {
 
     private ScheduleValidator() {}
@@ -83,8 +80,9 @@ public final class ScheduleValidator {
             }
 
             if (firstSlot.day == SchoolModel.Day.TUESDAY
-                    && firstSlot.session == SchoolModel.Session.AFTERNOON) {
-                errors.add("حصة مبرمجة يوم الثلاثاء مساءً: " + first.id);
+                    && firstSlot.session ==
+                    SchoolModel.Session.AFTERNOON) {
+                errors.add("حصة يوم الثلاثاء مساءً: " + first.id);
             }
 
             if (!fitsWithinDay(first, firstSlot, slots)) {
@@ -95,7 +93,6 @@ public final class ScheduleValidator {
                 SchoolModel.ScheduledLesson second = lessons.get(j);
                 if (second == null) continue;
 
-                // لا نفحص تعارض حصص فصلين دراسيين مختلفين.
                 if (!first.termId.equals(second.termId)) continue;
 
                 SchoolModel.TimeSlot secondSlot =
@@ -107,51 +104,50 @@ public final class ScheduleValidator {
                     continue;
                 }
 
-                // 1. تعارض القسم والمجموعة.
+                // تعارض القسم والمجموعات
                 boolean sameSection =
                     first.sectionId.equals(second.sectionId);
 
                 if (sameSection) {
-                    boolean differentGroups =
+                    boolean validTpExchange =
+                        first.lessonType == SchoolModel.LessonType.TP &&
+                        second.lessonType == SchoolModel.LessonType.TP &&
                         first.groupId != null &&
                         second.groupId != null &&
                         !first.groupId.equals(second.groupId);
 
-                    if (!differentGroups) {
+                    if (!validTpExchange) {
                         errors.add(
-                            "تعارض القسم أو المجموعة: " +
-                            first.sectionId
+                            "تعارض القسم: " + first.sectionId
                         );
                     }
                 }
 
-                // 2. تعارض المادة: قاعدة مستقلة عن الأستاذ والموارد.
-                // تمنع تزامن المادة نفسها داخل القسم نفسه،
-                // حتى لو كانت المجموعتان مختلفتين.
-                if (sameSection &&
-                    first.subjectId.equals(second.subjectId)) {
+                // تعارض المجموعة نفسها
+                if (first.groupId != null &&
+                    second.groupId != null &&
+                    first.groupId.equals(second.groupId) &&
+                    first.sectionId.equals(second.sectionId)) {
 
                     errors.add(
-                        "تعارض المادة داخل القسم: " +
-                        first.subjectId + " في القسم " +
-                        first.sectionId
+                        "تعارض المجموعة: " + first.groupId
                     );
                 }
 
-                // 3. تعارض الأستاذ.
+                // تعارض الأستاذ
                 if (first.teacherId.equals(second.teacherId)) {
                     errors.add(
                         "تعارض الأستاذ: " + first.teacherId
                     );
                 }
 
-                // 4. تعارض المورد: قاعة أو مخبر أو ملعب.
+                // تعارض المرافق: القاعة أو المخبر أو الملعب
                 if (first.resourceId != null &&
                     second.resourceId != null &&
                     first.resourceId.equals(second.resourceId)) {
 
                     errors.add(
-                        "تعارض المورد: " + first.resourceId
+                        "تعارض المرفق: " + first.resourceId
                     );
                 }
             }
