@@ -119,4 +119,23 @@ public class ScheduleValidatorTest {
 
         assertFalse(result.isValid());
     }
+
+    @Test
+    public void rejectsSameSubjectForTwoTpGroups() {
+        SchoolModel.ScheduledLesson first =
+            createLesson("1", "G1", "PHYSICS", "T1",
+                "LAB1", SchoolModel.LessonType.TP);
+
+        SchoolModel.ScheduledLesson second =
+            createLesson("2", "G2", "PHYSICS", "T2",
+                "LAB2", SchoolModel.LessonType.TP);
+
+        ScheduleValidator.ValidationResult result =
+            ScheduleValidator.validate(
+                Arrays.asList(first, second),
+                Collections.singletonList(createSlot())
+            );
+
+        assertFalse(result.isValid());
+    }
 }
