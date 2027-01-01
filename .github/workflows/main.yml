@@ -1,5 +1,4 @@
 
-
 name: Build Smart School Timing APK
 
 on:
@@ -31,6 +30,9 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Run timetable engine tests
+        run: gradle :app:testDebugUnitTest --stacktrace
+
       - name: Build APK
         run: gradle :app:assembleDebug --stacktrace
 
@@ -40,3 +42,4 @@ jobs:
           name: timing-school-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
