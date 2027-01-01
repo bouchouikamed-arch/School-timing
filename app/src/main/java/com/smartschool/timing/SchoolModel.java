@@ -9,7 +9,6 @@ import java.util.Set;
 
 /**
  * نموذج البيانات الأساسي لتطبيق Smart School Timing.
- * لا يعتمد على مكتبات خارجية.
  */
 public final class SchoolModel {
 
@@ -205,11 +204,7 @@ public final class SchoolModel {
         public final String teacherId;
         public final LessonType lessonType;
         public final int weeklyHours;
-
-        // كل نمط يمثل مدة الحصص المتتابعة بالساعات.
-        // مثال: [2, 1, 1, 1]
         public final List<List<Integer>> allowedBlockPatterns;
-
         public final Set<Day> preferredDays;
         public final Session preferredSession;
         public final boolean requiresGroup;
@@ -496,6 +491,7 @@ public final class SchoolModel {
         }
     }
 
+    // التحقق من النصوص
     private static String required(String value, String field) {
         if (value == null || value.trim().isEmpty()) {
             throw new IllegalArgumentException(
@@ -503,6 +499,16 @@ public final class SchoolModel {
             );
         }
         return value.trim();
+    }
+
+    // التحقق من قيم enum مثل السنة ونوع الحصة واليوم
+    private static <T> T required(T value, String field) {
+        if (value == null) {
+            throw new IllegalArgumentException(
+                field + " is required."
+            );
+        }
+        return value;
     }
 
     private static <T> Set<T> immutableSet(Set<T> source) {
