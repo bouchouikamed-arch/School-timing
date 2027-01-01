@@ -1,5 +1,4 @@
 
-
 package com.smartschool.timing;
 
 import java.util.ArrayList;
@@ -104,7 +103,7 @@ public final class ScheduleValidator {
                     continue;
                 }
 
-                // تعارض القسم والمجموعات
+                // تعارض القسم، مع استثناء TP لمجموعتين ومادتين مختلفتين
                 boolean sameSection =
                     first.sectionId.equals(second.sectionId);
 
@@ -114,7 +113,8 @@ public final class ScheduleValidator {
                         second.lessonType == SchoolModel.LessonType.TP &&
                         first.groupId != null &&
                         second.groupId != null &&
-                        !first.groupId.equals(second.groupId);
+                        !first.groupId.equals(second.groupId) &&
+                        !first.subjectId.equals(second.subjectId);
 
                     if (!validTpExchange) {
                         errors.add(
@@ -141,7 +141,7 @@ public final class ScheduleValidator {
                     );
                 }
 
-                // تعارض المرافق: القاعة أو المخبر أو الملعب
+                // تعارض المرفق: قاعة أو مخبر أو ملعب
                 if (first.resourceId != null &&
                     second.resourceId != null &&
                     first.resourceId.equals(second.resourceId)) {
